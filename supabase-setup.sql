@@ -1,43 +1,59 @@
--- Regalus: inicialización de reservas
--- Ejecuta este archivo una sola vez (o vuelve a ejecutarlo: es idempotente)
--- en Supabase > SQL Editor > New query > Run.
+-- Regalus: configuración de selecciones reversibles
+-- Ejecuta este archivo en Supabase > SQL Editor > New query > Run.
+-- Conserva las selecciones existentes que sigan teniendo un identificador válido.
 
 create table if not exists public.gift_reservations (
-  gift_id text primary key
-    check (gift_id in (
-      'ducha-bucal-panasonic',
-      'trio-mini-ollas-los-lovers',
-      'bolso-soft-ona-cobalt-blue'
-    )),
+  gift_id text primary key,
   created_at timestamptz not null default now()
 );
 
 alter table public.gift_reservations enable row level security;
 
--- La web solo puede consultar qué identificadores ya están reservados.
+-- Actualiza la lista permitida para incluir los siete trocitos del horno.
+alter table public.gift_reservations
+  drop constraint if exists gift_reservations_gift_id_check;
+
+alter table public.gift_reservations
+  add constraint gift_reservations_gift_id_check
+  check (gift_id in (
+    'ducha-bucal-panasonic',
+    'trio-mini-ollas-los-lovers',
+    'bolso-soft-ona-cobalt-blue',
+    'horno-puerta',
+    'horno-pirolisis',
+    'horno-bandeja',
+    'horno-ventilador',
+    'horno-mandos',
+    'horno-luz',
+    'horno-instalacion'
+  ));
+
 drop policy if exists "Public can read reservation status" on public.gift_reservations;
 create policy "Public can read reservation status"
-  on public.gift_reservations
-  for select
-  to anon, authenticated
+  on public.gift_reservations for select to anon, authenticated
   using (true);
 
--- Cualquier visitante puede reservar uno de los tres regalos permitidos.
--- La clave primaria impide que dos personas reserven el mismo regalo.
 drop policy if exists "Public can create a reservation" on public.gift_reservations;
 create policy "Public can create a reservation"
-  on public.gift_reservations
-  for insert
-  to anon, authenticated
-  with check (
-    gift_id in (
-      'ducha-bucal-panasonic',
-      'trio-mini-ollas-los-lovers',
-      'bolso-soft-ona-cobalt-blue'
-    )
-  );
+  on public.gift_reservations for insert to anon, authenticated
+  with check (gift_id in (
+    'ducha-bucal-panasonic',
+    'trio-mini-ollas-los-lovers',
+    'bolso-soft-ona-cobalt-blue',
+    'horno-puerta',
+    'horno-pirolisis',
+    'horno-bandeja',
+    'horno-ventilador',
+    'horno-mandos',
+    'horno-luz',
+    'horno-instalacion'
+  ));
 
-grant select, insert on public.gift_reservations to anon, authenticated;
+-- Permite desmarcar una selección para que vuelva a estar disponible.
+-- Importante: al no haber cuentas, cualquier visitante puede desmarcar cualquier elección.
+drop policy if exists "Public can release a reservation" on public.gift_reservations;
+create policy "Public can release a reservation"
+  on public.gift_reservations for delete to anon, authenticated
+  using (true);
 
--- No se crean políticas de UPDATE ni DELETE:
--- las reservas no se pueden editar ni cancelar desde la web.
+grant select, insert, delete on public.gift_reservations to anon, authenticated;
