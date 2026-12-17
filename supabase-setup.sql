@@ -9,7 +9,7 @@ create table if not exists public.gift_reservations (
 
 alter table public.gift_reservations enable row level security;
 
--- Actualiza la lista permitida para incluir los siete trocitos del horno.
+-- Actualiza la lista permitida para incluir la experiencia y los siete trocitos del horno.
 alter table public.gift_reservations
   drop constraint if exists gift_reservations_gift_id_check;
 
@@ -19,6 +19,7 @@ alter table public.gift_reservations
     'ducha-bucal-panasonic',
     'trio-mini-ollas-los-lovers',
     'bolso-soft-ona-cobalt-blue',
+    'experiencia-masaje-hidratacion',
     'horno-puerta',
     'horno-pirolisis',
     'horno-bandeja',
@@ -40,6 +41,7 @@ create policy "Public can create a reservation"
     'ducha-bucal-panasonic',
     'trio-mini-ollas-los-lovers',
     'bolso-soft-ona-cobalt-blue',
+    'experiencia-masaje-hidratacion',
     'horno-puerta',
     'horno-pirolisis',
     'horno-bandeja',
