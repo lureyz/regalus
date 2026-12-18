@@ -83,7 +83,7 @@ function paint(card, selected, message = "") {
   if (!button) return;
   button.classList.toggle("is-reserved", selected);
   button.setAttribute("aria-pressed", String(selected));
-  button.querySelector(".button-copy").textContent = "esto ya lo pido yo!";
+  button.querySelector(".button-copy").textContent = selected ? "¡Pedido!" : "esto ya lo pido yo!";
   const status = card.querySelector(".reservation-status");
   if (status) status.textContent = message || (selected ? "¡Qué ilusión! Ya está elegido 💚" : "");
 }
