@@ -19,6 +19,7 @@ alter table public.gift_reservations
     'ducha-bucal-panasonic',
     'trio-mini-ollas-los-lovers',
     'bolso-soft-ona-cobalt-blue',
+    'funda-portatil-olend-cobalt-blue',
     'experiencia-masaje-hidratacion',
     'horno-puerta',
     'horno-pirolisis',
