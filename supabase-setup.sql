@@ -20,6 +20,7 @@ alter table public.gift_reservations
     'trio-mini-ollas-los-lovers',
     'bolso-soft-ona-cobalt-blue',
     'funda-portatil-olend-cobalt-blue',
+    'funda-portatil-olend-cobalt-blue',
     'experiencia-masaje-hidratacion',
     'horno-puerta',
     'horno-pirolisis',
