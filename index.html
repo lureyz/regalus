@@ -93,20 +93,28 @@ async function toggle(card) {
   const selected = button.getAttribute("aria-pressed") === "true";
   button.disabled = true;
   const id = card.dataset.giftId;
-  let error;
-  if (selected) {
-    ({ error } = await supabase.from("gift_reservations").delete().eq("gift_id", id));
-  } else {
-    ({ error } = await supabase.from("gift_reservations").insert({ gift_id: id }));
-  }
-  button.disabled = false;
-  if (error && !selected && error.code === "23505") {
-    paint(card, true, "¡Alguien acaba de elegirlo! 💚");
-  } else if (error) {
-    const status = card.querySelector(".reservation-status");
-    if (status) status.textContent = "No se ha podido actualizar. Inténtalo de nuevo.";
-  } else {
-    paint(card, !selected, !selected ? "¡Gracias por elegir este trocito! 💚" : "Ha vuelto a estar disponible.");
+  const status = card.querySelector(".reservation-status");
+  try {
+    let result;
+    if (selected) {
+      result = await supabase.from("gift_reservations").delete().eq("gift_id", id);
+    } else {
+      result = await supabase.from("gift_reservations").insert({ gift_id: id });
+    }
+    const error = result.error;
+    if (error && !selected && error.code === "23505") {
+      paint(card, true, "¡Este regalo ya está pedido! 💚");
+    } else if (error) {
+      if (status) status.textContent = "Error " + (error.code || "Supabase") + ": " + (error.message || "No se pudo guardar la reserva");
+      console.error("Error al guardar la reserva:", { gift_id: id, code: error.code, message: error.message, details: error.details, hint: error.hint });
+    } else {
+      paint(card, !selected, !selected ? "¡Gracias por elegir este trocito! 💚" : "Ha vuelto a estar disponible.");
+    }
+  } catch (error) {
+    if (status) status.textContent = "Error de conexión: " + (error.message || "No se pudo contactar con Supabase");
+    console.error("Fallo de conexión al guardar la reserva:", error);
+  } finally {
+    button.disabled = false;
   }
 }
 cards.forEach(card => {
